@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل کامنت‌ها | ViralBrain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0a0028, #000); 
+            color: #fff; 
+            font-family: 'Vazirmatn', sans-serif; 
+            overflow-x: hidden; 
+        }
+        .glass { 
+            background: rgba(255,255,255,0.07); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.15); 
+        }
+        .gradient-text { 
+            background: linear-gradient(90deg, #00ffea, #8b5cf6, #ff00c8); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text;
+        }
+
+        /* هدر ۱۰۰٪ یکسان با همه صفحات */
+        .header-container {
+            background: rgba(10, 0, 35, 0.75);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139,92,246,0.4);
+            padding: 12px 0;
+        }
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00ffea, #8b5cf6, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+            text-shadow: 0 0 30px rgba(139,92,246,0.6);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 22px;
+            background: rgba(139,92,246,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e0d8ff;
+            white-space: nowrap;
+            transition: all 0.35s ease;
+            border: 1px solid rgba(139,92,246,0.25);
+        }
+        .nav-link:hover {
+            background: rgba(139,92,246,0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(139,92,246,0.4);
+            color: white;
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: 2px solid #00ffea;
+            box-shadow: 0 0 40px rgba(236,72,153,0.7), 0 0 25px rgba(0,255,234,0.6);
+            transform: translateY(-3px);
+        }
+        .logout-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            border: 2px solid #ef4444 !important;
+            color: white !important;
+        }
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            transform: translateY(-4px) !important;
+        }
+
+        /* استایل تحلیل کامنت */
+        .sentiment-bar { height: 40px; border-radius: 9999px; }
+        .positive { background: linear-gradient(90deg, #10b981, #34d399); }
+        .negative { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .neutral { background: linear-gradient(90deg, #94a3b8, #cbd5e1); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="particles-js" class="fixed inset-0 -z-10"></div>
+
+    <!-- هدر نهایی — دقیقاً مثل همه صفحات قبلی -->
+    <header class="fixed top-0 inset-x-0 z-50 header-container">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <!-- ViralBrain — چپ -->
+            <a href="/dashboard" class="group">
+                <h1 class="logo">ViralBrain</h1>
+            </a>
+
+            <!-- فاصله وسط -->
+            <div class="flex-1"></div>
+
+            <!-- دکمه‌ها — راست -->
+            <nav class="flex items-center gap-4">
+                <a href="/dashboard" class="nav-link" data-page="dashboard">تحلیل کانال 🏠</a>
+                <a href="/compare"   class="nav-link" data-page="compare">مقایسه ⚔️</a>
+                <a href="/rivals"    class="nav-link" data-page="rivals">رقبا 🕵️</a>
+                <a href="/tags"      class="nav-link" data-page="tags">تگ ژنراتور 🏷️</a>
+                <a href="/script"    class="nav-link" data-page="script">اسکریپت وایرال 🎬</a>
+                <a href="/comments"  class="nav-link active" data-page="comments">تحلیل کامنت 💬</a>
+                <a href="/logout"    class="nav-link logout-btn">خروج 🔥</a>
+            </nav>
+        </div>[[[ppp]]]
+    </header>
+
+    <!-- بخش اصلی تحلیل کامنت -->
+    <section class="pt-28 pb-20 text-center px-6">
+        <h2 class="text-8xl font-black gradient-text mb-6 animate-pulse">تحلیل کامنت‌ها</h2>
+        <p class="text-3xl text-gray-300 mb-12">ببین مخاطبات واقعاً چی فکر می‌کنن + جواب آماده برای کامنت‌های منفی!</p>
+
+        <form hx-post="/analyze_comments" hx-target="#commentsResult" hx-swap="innerHTML" class="max-w-5xl mx-auto">
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+                <input type="text" name="video_url" placeholder="لینک ویدیو یوتیوب (مثلاً https://youtu.be/abc123)" required
+                       class="flex-1 px-12 py-8 text-2xl rounded-3xl glass border-2 border-pink-500/50 focus:border-pink-400 outline-none transition">
+                <button type="submit" class="px-24 py-8 text-3xl font-black rounded-3xl bg-gradient-to-r from-pink-600 to-purple-600 hover:scale-110 transition shadow-2xl">
+                    تحلیل کن کامنت‌ها رو!
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <div id="commentsResult" class="max-w-7xl mx-auto px-6 pb-32">
+        <div class="text-center text-5xl text-gray-500 mt-32">لینک ویدیو رو بزن تا جادو شروع بشه...</div>
+    </div>
+
+    <!-- اسکریپت‌ها -->
+    <script>
+        particlesJS("particles-js", {
+            particles: { number: { value: 140 }, color: { value: ["#ff00c8","#8b5cf6","#00ffd5"] }, opacity: { value: 0.7 }, size: { value: 4 }, move: { speed: 3 } },
+            interactivity: { events: { onhover: { enable: true, mode: "repulse" } } }
+        });
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert("کپی شد!");
+        }
+
+        htmx.on("htmx:afterSwap", e => {
+            if (e.detail.target.id !== "commentsResult") return;
+
+            const data = JSON.parse(e.detail.xhr.responseText);
+            if (data.error) {
+                e.detail.target.innerHTML = `<p class="text-red-500 text-7xl text-center font-black mt-40">${data.error}</p>`;
+                return;
+            }
+
+            const a = data.analysis;
+            const total = data.total_comments || 0;
+
+            e.detail.target.innerHTML = `
+                <div class="glass rounded-3xl p-16 mt-12 max-w-6xl mx-auto space-y-16">
+                    <h3 class="text-7xl font-black gradient-text text-center mb-10">نتیجه تحلیل ${total} کامنت</h3>
+
+                    <!-- نوار احساسات -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                        <div class="glass p-8 rounded-3xl">
+                            <p class="text-6xl font-black text-green-400">${a.positive}%</p>
+                            <p class="text-3xl text-green-300">مثبت</p>
+                            <div class="sentiment-bar positive mt-4" style="width: ${a.positive}%"></div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl">
+                            <p class="text-6xl font-black text-red-400">${a.negative}%</p>
+                            <p class="text-3xl text-red-300">منفی</p>
+                            <div class="sentiment-bar negative mt-4" style="width: ${a.negative}%"></div>
+                        </div>
+                        <div class="glass p-8 rounded-3xl">
+                            <p class="text-6xl font-black text-gray-400">${a.neutral}%</p>
+                            <p class="text-3xl text-gray-300">خنثی</p>
+                            <div class="sentiment-bar neutral mt-4" style="width: ${a.neutral}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- کلمه‌های پرتکرار -->
+                    <div class="text-center">
+                        <h4 class="text-5xl font-black gradient-text mb-10">کلمه‌های پرتکرار مردم</h4>
+                        <div class="flex flex-wrap justify-center gap-6">
+                            ${a.top_words.map(word => `
+                                <span class="px-10 py-5 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-2xl font-bold shadow-lg">
+                                    ${word}
+                                </span>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <!-- پیشنهاد جواب به کامنت منفی -->
+                    <div class="text-center">
+                        <h4 class="text-5xl font-black gradient-text mb-10">جواب آماده برای کامنت‌های منفی</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            ${a.negative_replies.map((reply, i) => `
+                                <div class="glass p-8 rounded-3xl hover:scale-105 transition cursor-pointer"
+                                     onclick="copyToClipboard('${reply.replace(/'/g, "\\'")}')">
+                                    <p class="text-xl leading-9">${i+1}. ${reply}</p>
+                                    <p class="text-sm text-cyan-400 mt-4">کلیک کن = کپی</p>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <div class="text-center text-6xl mt-20 animate-bounce">
+                        حالا برو همه‌شون رو جواب بده و وایرال‌تر شو!
+                    </div>
+                </div>
+            `;
+        });
+
+        // فعال‌سازی تب فعال (تحلیل کامنت)
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === 'comments') {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

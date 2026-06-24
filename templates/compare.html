@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقایسه دو کانال | ViralBrain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0a0028, #000); 
+            color: #fff; 
+            font-family: 'Vazirmatn', sans-serif; 
+            overflow-x: hidden; 
+        }
+        .glass { 
+            background: rgba(255,255,255,0.07); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.15); 
+        }
+        .gradient-text { 
+            background: linear-gradient(90deg, #00ffea, #8b5cf6, #ff00c8); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text;
+        }
+
+        /* هدر ظریف و شیک */
+        .header-container {
+            background: rgba(10, 0, 35, 0.75);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139,92,246,0.4);
+            padding: 12px 0;
+        }
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00ffea, #8b5cf6, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+            text-shadow: 0 0 30px rgba(139,92,246,0.6);
+        }
+
+        /* دکمه‌های منو — تک‌خطی، شیک و کوچیک */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 22px;
+            background: rgba(139,92,246,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e0d8ff;
+            white-space: nowrap;
+            transition: all 0.35s ease;
+            border: 1px solid rgba(139,92,246,0.25);
+            min-width: fit-content;
+        }
+        .nav-link:hover {
+            background: rgba(139,92,246,0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(139,92,246,0.4);
+            color: white;
+        }
+        .nav-link.active {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: 2px solid #00ffea;
+            box-shadow: 0 0 40px rgba(236,72,153,0.7), 0 0 25px rgba(0,255,234,0.6);
+            transform: translateY(-3px);
+        }
+        .nav-link .icon { 
+            font-size: 1.4rem; 
+        }
+        .logout-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            border: 2px solid #ef4444 !important;
+            color: white !important;
+        }
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            transform: translateY(-4px) !important;
+        }
+
+        /* استایل مقایسه */
+        .winner { border: 6px solid #00ff88; box-shadow: 0 0 100px rgba(0,255,136,0.9); transform: scale(1.05); }
+        .loser { opacity: 0.7; filter: grayscale(30%); }
+        table { min-width: 100%; table-layout: fixed; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="particles-js" class="fixed inset-0 -z-10"></div>
+
+    <!-- هدر جدید — ViralBrain چپ، دکمه‌ها راست، کوچیک و شیک -->
+    <header class="fixed top-0 inset-x-0 z-50 header-container">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <!-- ViralBrain — چپ -->
+            <a href="/dashboard" class="group">
+                <h1 class="logo">ViralBrain</h1>
+            </a>
+
+            <!-- فاصله وسط -->
+            <div class="flex-1"></div>
+
+            <!-- دکمه‌ها — راست -->
+            <nav class="flex items-center gap-4">
+                <a href="/dashboard" class="nav-link"        data-page="dashboard">تحلیل کانال 🏠</a>
+                <a href="/compare"   class="nav-link active" data-page="compare">مقایسه ⚔️</a>
+                <a href="/rivals"    class="nav-link"        data-page="rivals">رقبا 🕵️</a>
+                <a href="/tags"      class="nav-link"        data-page="tags">تگ ژنراتور 🏷️</a>
+                <a href="/script"    class="nav-link"        data-page="script">اسکریپت وایرال 🎬</a>
+                <a href="/comments"  class="nav-link"        data-page="comments">تحلیل کامنت 💬</a>
+                <a href="/logout"    class="nav-link logout-btn">خروج 🔥</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- بخش اصلی مقایسه -->
+    <section class="pt-28 pb-20 text-center px-6">
+        <h2 class="text-7xl md:text-9xl font-black gradient-text mb-8 animate-pulse">مبارزه قرن ⚔️</h2>
+        <p class="text-3xl text-gray-300 mb-12">ببین واقعاً کدوم کانال پادشاهه!</p>
+
+        <form hx-post="/compare_full" hx-target="#fightResult" hx-swap="innerHTML" class="max-w-5xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                <input type="text" name="ch1" placeholder="کانال اول (مثل کومن)" required 
+                       class="px-12 py-9 text-2xl rounded-3xl glass border-2 border-cyan-500/70 focus:border-cyan-400 outline-none transition">
+                <input type="text" name="ch2" placeholder="کانال دوم (مثل پوریا پوتک)" required 
+                       class="px-12 py-9 text-2xl rounded-3xl glass border-2 border-pink-500/70 focus:border-pink-400 outline-none transition">
+            </div>
+            <button type="submit" class="px-32 py-10 text-4xl font-black rounded-3xl bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 hover:scale-110 transition shadow-2xl">
+                شروع مبارزه!
+            </button>
+        </form>
+    </section>
+
+    <div id="fightResult" class="max-w-7xl mx-auto px-6"></div>
+
+    <!-- اسکریپت‌ها -->
+    <script>
+        particlesJS("particles-js", { 
+            particles: { number: { value: 140 }, color: { value: ["#00ffd5","#8b5cf6","#ff00c8"] }, opacity: { value: 0.7 }, size: { value: 4 }, move: { speed: 3 } }, 
+            interactivity: { events: { onhover: { enable: true, mode: "repulse" } } } 
+        });
+
+        function formatNumber(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1).replace(".0","") + "B";
+            if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".0","") + "M";
+            if (n >= 1e3) return (n / 1e3).toFixed(0) + "K";
+            return n.toLocaleString();
+        }
+
+        htmx.on("htmx:afterSwap", evt => {
+            if (evt.detail.target.id !== "fightResult") return;
+            const data = JSON.parse(evt.detail.xhr.responseText);
+            if (data.error) {
+                evt.detail.target.innerHTML = `<p class="text-red-500 text-5xl text-center font-black">${data.error}</p>`;
+                return;
+            }
+
+            const {c1, c2, factors, c1_wins, c2_wins, winner} = data;
+
+            evt.detail.target.innerHTML = `
+                <div class="glass rounded-3xl p-12 max-w-7xl mx-auto text-center space-y-16">
+                    <h3 class="text-7xl md:text-9xl font-black gradient-text animate-pulse">⚔️ نتیجه مبارزه ⚔️</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
+                        <div class="glass p-12 rounded-3xl ${winner === c1.title ? 'winner' : 'loser'} transition-all">
+                            <img src="${c1.thumb}" class="w-64 h-64 rounded-full mx-auto border-8 border-cyan-500 mb-8 object-cover shadow-2xl">
+                            <h4 class="text-5xl md:text-7xl font-black text-cyan-400">${c1.title}</h4>
+                            <p class="text-3xl mt-6">${formatNumber(c1.subs)} سابسکرایبر</p>
+                            <p class="text-2xl text-gray-300">${formatNumber(c1.views)} بازدید کل</p>
+                        </div>
+                        <div class="glass p-12 rounded-3xl ${winner === c2.title ? 'winner' : 'loser'} transition-all">
+                            <img src="${c2.thumb}" class="w-64 h-64 rounded-full mx-auto border-8 border-pink-500 mb-8 object-cover shadow-2xl">
+                            <h4 class="text-5xl md:text-7xl font-black text-pink-400">${c2.title}</h4>
+                            <p class="text-3xl mt-6">${formatNumber(c2.subs)} سابسکرایبر</p>
+                            <p class="text-2xl text-gray-300">${formatNumber(c2.views)} بازدید کل</p>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-3xl p-10 overflow-x-auto">
+                        <table class="w-full text-2xl md:text-3xl min-w-[600px]">
+                            <thead class="border-b-4 border-white/30">
+                                <tr>
+                                    <th class="py-6 text-right">فاکتور</th>
+                                    <th class="text-cyan-400">${c1.title}</th>
+                                    <th class="text-pink-400">${c2.title}</th>
+                                    <th>برنده</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${factors.map(f => `
+                                    <tr class="border-b border-white/10">
+                                        <td class="py-8">${f[0]}</td>
+                                        <td class="text-cyan-400 font-bold">${formatNumber(f[1])}</td>
+                                        <td class="text-pink-400 font-bold">${formatNumber(f[2])}</td>
+                                        <td class="text-5xl">${f[1] > f[2] ? '✅' : f[2] > f[1] ? '❌' : '⚖️'}</td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-8xl font-black">
+                        <span class="text-cyan-400">${c1_wins}</span> - <span class="text-pink-400">${c2_wins}</span>
+                    </div>
+
+                    <div class="text-7xl font-black gradient-text animate-pulse">
+                        👑 برنده نهایی: ${winner} 👑
+                    </div>
+                </div>
+            `;
+        });
+
+        // فعال‌سازی تب فعال (مقایسه)
+        document.addContextMenu("DOMContentLoaded", () => {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === 'compare') {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

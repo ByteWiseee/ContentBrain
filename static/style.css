@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap');
+
+* { font-family: 'Vazirmatn', sans-serif !important; box-sizing: border-box; margin: 0; padding: 0; }
+
+body { background: #000; color: #fff; }
+
+.glass-card {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 3rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    transition: all 0.4s ease;
+}
+
+.text-gradient {
+    background: linear-gradient(to right, #10b981, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+}
+
+.shadow-neon { box-shadow: 0 0 50px rgba(139,92,246,0.7), 0 0 100px rgba(16,185,129,0.5); }
+
+/* کارت تحلیل غول‌پیکر */
+.big-analysis-card {
+    height: 1100px !important;
+    max-height: 94vh !important;
+    padding: 4rem !important;
+    margin: 3rem auto 5rem auto !important;
+    overflow: hidden !important;
+    border: 3px solid rgba(139, 92, 246, 0.9) !important;
+    background: rgba(15, 0, 40, 0.7) !important;
+}
+
+.big-analysis-content {
+    height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-right: 3rem !important;
+    line-height: 3.4 !important;
+    font-size: 1.6rem !important;
+    color: #ffffff !important;
+    text-align: justify !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+}
+
+.big-analysis-content::-webkit-scrollbar { width: 16px !important; }
+.big-analysis-content::-webkit-scrollbar-track { background: rgba(139, 92, 246, 0.2) !important; border-radius: 30px !important; }
+.big-analysis-content::-webkit-scrollbar-thumb { background: linear-gradient(45deg, #8b5cf6, #ec4899, #10b981, #06b6d4) !important; border-radius: 30px !important; border: 5px solid rgba(0,0,0,0.5) !important; }
+
+canvas { max-height: 340px !important; width: 100% !important; }
+#chartsGrid { margin-top: 5rem; gap: 2.5rem; }
+
+.scrollbar-nice::-webkit-scrollbar { width: 10px; }
+.scrollbar-nice::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 10px; }
+.scrollbar-nice::-webkit-scrollbar-thumb { background: linear-gradient(#10b981, #8b5cf6); border-radius: 10px; }
+
+/* لودینگ */
+#globalLoading { pointer-events: none; transition: opacity 0.5s ease; z-index: 9999; }
+
+/* فیکس بیرون نزدن متن */
+.text-content {
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    hyphens: auto !important;
+    line-height: 3.0 !important;
+    font-size: 1.45rem !important;
+    text-align: justify;
+    padding: 1.5rem;
+    max-width: 100% !important;
+}
